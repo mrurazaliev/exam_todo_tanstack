@@ -8,7 +8,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html >
       <body className="min-h-full flex flex-col">
         <Providers>
-        {children}
+        {children} 
         </Providers>
         </body>
     </html>

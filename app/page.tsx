@@ -14,17 +14,14 @@ import {
 import { useTodoStore } from '@/store/useTodoStore';
 
 
+
 const todoSchema = z.object({
-  name: z.string().min(3, 'Min 3 words'),
-  description: z.string().min(1, 'Description required'),
+  name: z.string().min(3, 'Минимум 3 символа'),
+  description: z.string().min(1, 'Описание обязательно'),
+  images: z.any(),
 });
 
-const addSchema = todoSchema.extend({
-  images: z.custom<FileList>((files) => (files as FileList)?.length > 0, 'Add photo'),
-});
-
-type AddFormData = z.infer<typeof addSchema>;
-type EditFormData = z.infer<typeof todoSchema>;
+type FormValues = z.infer<typeof todoSchema>;
 
 export default function Home() {
  
@@ -88,16 +85,16 @@ export default function Home() {
      
       <form onSubmit={handleSubmitAdd(onAddSubmit)} className="flex flex-wrap gap-2 mb-5">
         <div>
-          <input placeholder="Название" {...registerAdd('name')} className="border p-2 rounded" />
+          <input placeholder="Name" {...registerAdd('name')} className="border p-2 rounded" />
         </div>
         <div>
-          <input placeholder="Описание" {...registerAdd('description')} className="border p-2 rounded" />
+          <input placeholder="Description" {...registerAdd('description')} className="border p-2 rounded" />
         </div>
         <div>
           <input type="file" multiple accept="image/*" {...registerAdd('images')} className="border p-2 rounded" />
         </div>
         <button type="submit" disabled={addTodo.isPending} className="bg-blue-600 text-white px-4 py-2 rounded h-fit">
-          {addTodo.isPending ? 'Добавление...' : 'Добавить'}
+          {addTodo.isPending ? 'Adding...' : 'add'}
         </button>
       </form>
 
@@ -109,11 +106,9 @@ export default function Home() {
             <form onSubmit={handleSubmitEdit(onEditSubmit)} className="flex flex-wrap gap-2">
               <div>
                 <input {...registerEdit('name')} className="border p-2 rounded" />
-                {errorsEdit.name && <p className="text-red-500 text-sm">{errorsEdit.name.message}</p>}
               </div>
               <div>
                 <input {...registerEdit('description')} className="border p-2 rounded" />
-                {errorsEdit.description && <p className="text-red-500 text-sm">{errorsEdit.description.message}</p>}
               </div>
               <button type="submit" disabled={editTodo.isPending} className="bg-green-600 text-white px-3 py-2 rounded h-fit">
                 {editTodo.isPending ? 'Сохранение...' : 'Save'}

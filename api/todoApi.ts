@@ -9,9 +9,13 @@ export interface Todo {
   priority: 'low' | 'medium' | 'high';
   dueDate: string | null;
   userId: number | null;
-  images: { id: number; url: string }[];
+  images: IImage[];
 }
 
+interface IImage {
+     id: number;
+      url: string
+     }
 export interface TodosResponse {
   data: Todo[];
   page: number;
@@ -36,7 +40,7 @@ export interface EditTodo {
 }
 
 export const USER_ID = 1;
-export const PAGE_SIZE = 100; 
+ 
 
 const api = axios.create({
   baseURL: 'https://to-dos-api.softclub.tj',
@@ -48,11 +52,10 @@ export const useGetTodosQuery = (search: string) =>
     queryKey: ['todos', search],
     queryFn: async () => {
       const { data } = await api.get<TodosResponse>('/api/todos', {
-        params: { pageSize: PAGE_SIZE, search: search || undefined },
+        params: { search: search  },
       });
       return data;
     },
-    placeholderData: keepPreviousData,
   });
 
 // DELETE
@@ -85,7 +88,7 @@ export const useAddTodoMutation = () => {
 
 
 // PUT
-export const useEditTodoMutation = () => {
+ export const useEditTodoMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -93,3 +96,12 @@ export const useEditTodoMutation = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
   });
 };
+
+export const useGetTodoByIdQuery = (search: string,id:number) =>
+  useQuery({
+    queryKey: ['todos', search,],
+    queryFn: async (id) => {
+      const { data } = await api.get<TodosResponse>(`/api/todos/${id}`);
+      return data;
+    },
+  });
