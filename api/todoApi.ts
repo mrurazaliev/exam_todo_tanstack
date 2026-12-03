@@ -1,35 +1,16 @@
-import { useActionState } from 'react';
-import { QueryKey } from '../../node_modules/@tanstack/query-core/src/types';
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import axios from 'axios';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 
-export interface Todo{
-      id: number,
-      name: string,
-      description: string | null,
-      isCompleted: boolean,
-      dueDate: string,
-      createdAt: string,
-      updatedAt: string,
-      userId: number,
-      owner: IOwner,
-      images: IImage[],
-     priority: 'low' | 'medium' | 'high';
+export interface Todo {
+  id: number;
+  name: string;
+  description: string | null;
+  isCompleted: boolean;
+  priority: 'low' | 'medium' | 'high';
+  dueDate: string | null;
+  userId: number | null;
+  images: { id: number; url: string }[];
 }
-
-interface IImage{
-         
-          id: number,
-          url: string
-        
-}
-interface IOwner{
-     
-        id: number,
-        name: string
-      
-}
-
 
 export interface TodosResponse {
   data: Todo[];
@@ -55,55 +36,55 @@ export interface EditTodo {
 }
 
 export const USER_ID = 1;
-export const PAGE_SIZE = 5;
+export const PAGE_SIZE = 100; 
 
-const api=axios.create({
-    baseURL:'https://to-dos-api.softclub.tj'
-})
+const api = axios.create({
+  baseURL: 'https://to-dos-api.softclub.tj',
+});
 
 // GET
-export const useGetTodosQuery = (page: number, search: string) =>
+export const useGetTodosQuery = (search: string) =>
   useQuery({
-    queryKey: ['todos', page, search],
+    queryKey: ['todos', search],
     queryFn: async () => {
       const { data } = await api.get<TodosResponse>('/api/todos', {
-        params: { page, pageSize: PAGE_SIZE, search: search || undefined },
+        params: { pageSize: PAGE_SIZE, search: search || undefined },
       });
       return data;
     },
     placeholderData: keepPreviousData,
   });
 
-    export const useDeleteTodoMutation=()=>{
-        const queryClient=useQueryClient()
+// DELETE
+export const useDeleteTodoMutation = () => {
+  const queryClient = useQueryClient();
 
-        return useMutation({
-            mutationFn:async(id:number)=>api.delete(`/api/todos/${id}`),
-            onSuccess: ()=>queryClient.invalidateQueries({queryKey:['todos']})
-        })
-    }
+  return useMutation({
+    mutationFn: (id: number) => api.delete(`/api/todos/${id}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
+  });
+};
 
-    //post
+// POST
+export const useAddTodoMutation = () => {
+  const queryClient = useQueryClient();
 
-    export const useAddTodoMutation=()=>{
-        const queryClient=useQueryClient()
+  return useMutation({
+    mutationFn: (newTodo: AddTodo) => {
+      const formData = new FormData();
+      formData.append('name', newTodo.name);
+      formData.append('description', newTodo.description);
+      formData.append('userId', String(USER_ID));
+      Array.from(newTodo.images).forEach((file) => formData.append('images', file));
 
-        return useMutation({
-               mutationFn:async(newUser:AddTodo)=>{
-                const formData= new FormData()
-                formData.append('name',newUser.name)
-                formData.append('description',newUser.description)
-                formData.append('userId',String(USER_ID))
-               Array.from(newUser.images).forEach((elem)=>formData.append('images',elem))
+      return api.post('/api/todos', formData);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
+  });
+};
 
-               return api.post('/api/todos/',formData)
-            } ,
-            onSuccess:()=>queryClient.invalidateQueries({queryKey:['todos']})
-            })
 
-    }
-
-    // PUT
+// PUT
 export const useEditTodoMutation = () => {
   const queryClient = useQueryClient();
 
